@@ -63,7 +63,7 @@ test('todas as páginas do manual e referências de regras existem', async () =>
   for (const rule of rules) assert.ok(rule.page >= 1 && rule.page <= pageTitles.length);
 });
 test('HTML: recursos e links internos existem; sem loja nem assets removidos', async () => {
-  for (const file of ['index.html','cartas/index.html','comojogar/index.html','baralho/index.html','ilustracoes/index.html','calculadora/index.html','eventos/index.html']) {
+  for (const file of ['index.html','cartas/index.html','comojogar/index.html','baralho/index.html','ilustracoes/index.html','calculadora/index.html','eventos/index.html','torneios/index.html','torneios/mytragor-open-2026-11-28/index.html']) {
     const html = await readFile(new URL(file,root),'utf8');
     assert.ok(!html.includes('/assets/')); assert.ok(!/loja|comprar produto|carrinho/i.test(html));
     assert.equal((html.match(/<option(?:\s|>)/g) || []).length, (html.match(/<\/option>/g) || []).length, `${file}: opções de formulário devem ter abertura e fechamento`);
@@ -71,6 +71,118 @@ test('HTML: recursos e links internos existem; sem loja nem assets removidos', a
       const target = decodeURIComponent(url); await access(new URL(`.${target}${target.endsWith('/')?'index.html':''}`,root));
     }
   }
+});
+test('torneios: navegação integrada, categorias acessíveis e agenda sem anúncios inventados', async () => {
+  for (const file of ['index.html', 'cartas/index.html', 'comojogar/index.html', 'baralho/index.html', 'ilustracoes/index.html', 'eventos/index.html', 'torneios/index.html']) {
+    const html = await readFile(new URL(file, root), 'utf8');
+    const menu = html.match(/<nav class="main-menu"[\s\S]*?<\/nav>/)?.[0];
+    assert.equal((menu?.match(/href="\/torneios\/"/g) || []).length, 1, file);
+    assert.equal((menu?.match(/aria-current="page"/g) || []).length, file === 'index.html' ? 0 : 1, file);
+  }
+  const html = await readFile(new URL('torneios/index.html', root), 'utf8');
+  assert.match(html, /<html lang="pt-BR">/);
+  assert.match(html, /<title>Torneios \| Mytragor<\/title>/);
+  assert.match(html, /href="https:\/\/mytragor\.com\.br\/torneios\/"/);
+  assert.match(html, /href="\/torneios\/" aria-current="page">Torneios/);
+  for (const [id, title] of [
+    ['proximos', 'upcomingTitle'],
+    ['concluidos', 'completedTitle']
+  ]) {
+    assert.match(html, new RegExp(`href="#${id}"`));
+    const section = html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>[\\s\\S]*?<\\/section>`))?.[0];
+    assert.ok(section);
+    assert.ok(section.includes(`aria-labelledby="${title}"`));
+    assert.ok(section.includes(`id="${title}"`));
+    if (id === 'proximos') {
+      assert.ok(section.includes('Nenhum próximo torneio anunciado'));
+      assert.ok(!/<article|<time/.test(section));
+    }
+  }
+  for (const route of ['baralho', 'comojogar', 'simuladordebatalha']) {
+    assert.ok(html.includes(`href="/${route}/"`));
+  }
+});
+test('torneios: capa abre a matéria em página própria, mantendo a lista compacta', async () => {
+  const html = await readFile(new URL('torneios/index.html', root), 'utf8');
+  const completed = html.match(/<section[^>]*id="concluidos"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(completed);
+  const card = completed.match(/<article[\s\S]*?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.match(card, /id="mytragor-open-2026-11-28" aria-labelledby="openTitle"/);
+  assert.match(card, /<a class="tournament-card" href="\/torneios\/mytragor-open-2026-11-28\/" aria-labelledby="openTitle openRead">[\s\S]*?<img/);
+  assert.match(card, /id="openRead">Ler artigo/);
+  assert.ok(!html.includes('tournament-report-body'));
+  assert.ok(!html.includes('<table'));
+  assert.ok(!html.includes('A caminhada até o título'));
+});
+test('Mytragor Open: matéria concluída preserva campanha, classificação e parceiros informados', async () => {
+  const html = await readFile(new URL('torneios/mytragor-open-2026-11-28/index.html', root), 'utf8');
+  const report = html.match(/<article[\s\S]*?<\/article>/)?.[0];
+  assert.ok(report);
+  assert.match(html, /rel="canonical" href="https:\/\/mytragor\.com\.br\/torneios\/mytragor-open-2026-11-28\/"/);
+  assert.match(html, /href="\/torneios\/#mytragor-open-2026-11-28">← Voltar aos torneios/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.match(html, /href="\/torneios\/" aria-current="location">Torneios/);
+  assert.match(report, /id="mytragor-open-2026-11-28" aria-labelledby="openTitle"/);
+  assert.match(report, /datetime="2026-11-28"/);
+  assert.match(report, /K4iser conquista o Mytragor Open <em>com Ademais/);
+  assert.match(report, /seis confrontos/);
+  assert.match(report, /12 pontos/);
+  assert.match(report, /quatro rodadas suíças/);
+  assert.match(report, /semifinais e final em melhor de três/);
+  assert.match(report, /Ranza, o Arqueiro das Trevas, não participou/);
+  assert.match(report, /uma única edição ainda não seja suficiente/);
+  assert.match(report, /canal Mestre Arty/);
+  assert.match(report, /Pro Player/);
+  assert.match(report, /playmat Mytragor/);
+  assert.match(report, /sleeve Pro Player/);
+  const table = report.match(/<table[\s\S]*?<\/table>/)?.[0];
+  assert.ok(table);
+  assert.match(table, /<caption>Classificação final · Mytragor Open<\/caption>/);
+  assert.equal((table.match(/scope="col"/g) || []).length, 2);
+  assert.equal((table.match(/scope="row"/g) || []).length, 4);
+  for (const [result, player] of [['Campeão', 'K4iser'], ['Vice-campeão', 'Carloko01'], ['Semifinalista', 'B370'], ['Semifinalista', 'MRC']]) {
+    assert.ok(table.includes(`<th scope="row">${result}</th><td>${player}</td>`));
+  }
+  for (const url of ['https://www.instagram.com/mytragortcg/', 'https://meeplestarter.com.br/mytragor']) {
+    assert.ok(report.includes(`href="${url}" target="_blank" rel="noopener noreferrer"`));
+  }
+  assert.ok(!html.includes('Nenhum torneio concluído publicado'));
+});
+test('baralho de K4iser: 40 cartas ilustradas com quantidades exatas e Ademais fora do total', async () => {
+  const html = await readFile(new URL('torneios/mytragor-open-2026-11-28/index.html', root), 'utf8');
+  const section = html.match(/<section class="report-deck"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.ok(html.indexOf('id="baralho-k4iser"') > html.indexOf('campanha de financiamento coletivo'));
+  assert.match(section, /aria-labelledby="deckTitle"/);
+  const expected = {
+    observadora: 3, Executor: 3, informante: 3, truque_emboscada: 3, Queliceras: 2,
+    milicia: 3, 'ambiente-caminhos': 2, Gamboa: 3, mantocouro: 2, agiota: 2,
+    profanacaoterreno: 1, magia_quebraaco: 3, picapau: 3, caoferoz: 3,
+    mascota: 1, gladiadorousado: 2, espionagemsorrateira: 1
+  };
+  const actual = {};
+  for (const [, id, quantity, content] of section.matchAll(/<li data-card-id="([^"]+)" data-quantity="(\d+)">([\s\S]*?)<\/li>/g)) {
+    assert.ok(!(id in actual), `Carta repetida: ${id}`);
+    const card = cardById.get(id);
+    assert.ok(card, id);
+    actual[id] = Number(quantity);
+    assert.ok(content.includes(`href="/cartas/?carta=${id}"`));
+    assert.ok(content.includes(`src="${card.image}"`));
+    assert.ok(content.includes(`class="report-deck-name">${card.name}</span>`));
+    assert.ok(content.includes(`${quantity} ${quantity === '1' ? 'cópia' : 'cópias'}</span>`));
+    await access(new URL(`.${card.image}`, root));
+  }
+  assert.deepEqual(actual, expected);
+  const deck = { version: 1, chosen: 'escolhido_Ademais', cards: actual };
+  assert.equal(Object.keys(actual).length, 17);
+  assert.equal(deckTotal(deck), 40);
+  assert.deepEqual(validateDeck(deck), []);
+  const leader = section.match(/<figure class="report-deck-leader">[\s\S]*?<\/figure>/)?.[0];
+  assert.ok(leader?.includes(cardById.get(deck.chosen).image));
+  assert.ok(leader?.includes('fora das 40 cartas'));
+  const listing = await readFile(new URL('torneios/index.html', root), 'utf8');
+  assert.ok(!listing.includes('report-deck-grid'));
 });
 test('calculadora integrada: navegação, recursos locais e app offline', async () => {
   for (const file of ['index.html', 'cartas/index.html', 'comojogar/index.html', 'baralho/index.html', 'ilustracoes/index.html', 'eventos/index.html']) {

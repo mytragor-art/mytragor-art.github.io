@@ -4,6 +4,32 @@ import { readFile, access } from 'node:fs/promises';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 
+test('banner do Mytragor Open preserva a imagem inteira e os créditos', async () => {
+  const html = await readFile(new URL('../torneios/mytragor-open-2026-11-28/index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
+  const banner = html.match(/<figure class="tournament-banner">[\s\S]*?<\/figure>/)?.[0];
+  assert.ok(banner);
+  assert.match(banner, /src="\/media\/torneios\/mytragor-open-2026-11-28.webp"/);
+  assert.match(banner, /href="\/propagandas\/Mytragor-Open-2026-11-28.png" target="_blank" rel="noopener noreferrer"/);
+  assert.match(banner, /alt="[^"]*K4iser[^"]*Carloko01[^"]*Jeferson Cordeiro/);
+  assert.match(banner, /width="1365" height="768"/);
+  assert.match(banner, /<figcaption>[^<]*Jeferson Cordeiro/);
+  assert.match(css, /\.tournament-banner img\{width:100%;height:auto\}/);
+  const original = await sharp(fileURLToPath(new URL('../propagandas/Mytragor-Open-2026-11-28.png', import.meta.url))).metadata();
+  const image = await sharp(fileURLToPath(new URL('../media/torneios/mytragor-open-2026-11-28.webp', import.meta.url))).metadata();
+  assert.equal(image.width, original.width);
+  assert.equal(image.height, original.height);
+  assert.equal(image.width, 1365);
+  assert.equal(image.height, 768);
+});
+test('capa da lista de torneios mantém proporção e largura compacta', async () => {
+  const html = await readFile(new URL('../torneios/index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(html, /class="tournament-card"[\s\S]*?width="1365" height="768"/);
+  assert.match(css, /\.tournament-card\{[^}]*max-width:560px/);
+  assert.match(css, /\.tournament-card img\{width:100%;height:auto\}/);
+});
+
 test('banner da Gamboa mantém apenas a cena acima da ponta da flecha', async () => {
   const html = await readFile(new URL('../cartas/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('src="/media/acervo/ilustracoes/gamboa-banner.webp"'));
@@ -91,7 +117,8 @@ test('tipografia usa fantasia literária suave, sem as fontes rígidas anteriore
 
 test('banners no celular mantêm a proporção natural e ficam separados do texto', async () => {
   const css = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
-  const mobile = css.slice(css.lastIndexOf('@media(max-width:600px)'));
+  const mobile = css.split('@media(max-width:600px)').slice(1).find(block => block.includes('.inner-page .page-intro-art,.gallery-page .page-intro-art'));
+  assert.ok(mobile);
   const artwork = mobile.match(/\.inner-page \.page-intro-art,\.gallery-page \.page-intro-art\{([^}]+)\}/)?.[1];
   assert.ok(artwork);
   for (const rule of ['position:relative', 'height:auto', 'aspect-ratio:auto', 'object-fit:contain']) {

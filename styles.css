@@ -90,6 +90,7 @@ em{font-style:italic}
 .site-brand .brand-logo{width:180px}
 .main-menu a{font-size:14px;letter-spacing:.015em;text-transform:none;font-weight:600}
 .main-menu .nav-cta{padding:9px 16px;border-radius:4px}
+@media(min-width:861px) and (max-width:1200px){.site-header{flex-wrap:wrap;justify-content:center;gap:14px}.main-menu{flex-basis:100%;flex-wrap:wrap;justify-content:center}}
 .button{font-size:14px;letter-spacing:.01em;text-transform:none;min-height:46px;padding:11px 20px;border-radius:4px}
 .text-link{font-size:15px;letter-spacing:0}
 .eyebrow{font-size:12px;letter-spacing:.08em;font-weight:600}
@@ -281,4 +282,33 @@ em{font-style:italic}
  .study-illustration p:not(.eyebrow){font-size:15px}.study-illustration .eyebrow{font-size:11px}
  .guide-page .guide-card{padding:20px}
 }
+.tournament-report{min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);scroll-margin-top:30px}
+.tournament-report-heading,.tournament-report-body{padding:clamp(20px,4vw,40px)}
+.tournament-report-heading h1{font-size:clamp(28px,3.5vw,42px);text-wrap:balance}
+.tournament-report-heading>p:last-child{margin-bottom:0;color:var(--muted)}
+.tournament-banner{margin:0}.tournament-banner img{width:100%;height:auto}
+.tournament-banner figcaption{padding:12px 20px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.tournament-report-body{max-width:860px;margin:auto;font-size:16px;line-height:1.8}
+.tournament-report-body h2{font-family:var(--font-display);font-size:27px;font-weight:500;line-height:1.25;margin:32px 0 18px;color:var(--gold)}
+.tournament-report-body a{color:var(--gold)}.tournament-report-body>p:last-child{margin-bottom:0}
+.tournament-results{width:100%;border-collapse:collapse;margin:28px 0;text-align:left;font-size:15px}
+.tournament-results caption{text-align:left;color:var(--gold);font-weight:600;margin-bottom:12px}
+.tournament-results th,.tournament-results td{padding:12px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.tournament-results thead{background:#d9b86d12}.tournament-results tbody th{font-weight:500}
+.tournament-card{display:block;max-width:560px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-decoration:none;transition:border-color .2s}
+.tournament-card:hover{border-color:var(--gold)}
+.tournament-card img{width:100%;height:auto}
+.tournament-card-copy{padding:20px}.tournament-card-copy .eyebrow{font-size:11px;margin-bottom:12px}
+.tournament-card-copy h3{font-size:27px;margin-bottom:16px;text-wrap:balance}
+.main-menu a[aria-current=location]{color:var(--gold)}
+.report-deck{margin-top:36px;padding-top:8px;border-top:1px solid var(--line)}
+.report-deck-leader{max-width:180px;margin:24px 0 32px}.report-deck-leader img{width:100%;height:auto}
+.report-deck-leader figcaption{margin-top:12px;font-size:14px;line-height:1.5}.report-deck-leader small{font-size:12px;color:var(--muted)}
+.report-deck-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px;list-style:none;padding:0;margin:0}
+.report-deck-grid li{min-width:0}.report-deck-grid a{position:relative;display:block;text-decoration:none}
+.report-deck-grid img{width:100%;height:auto;border-radius:6px}
+.report-deck-quantity{position:absolute;top:8px;right:8px;padding:3px 8px;border:1px solid var(--gold);border-radius:4px;background:#160f10f2;color:var(--gold);font-size:12px;font-weight:700}
+.report-deck-name{display:block;margin-top:10px;font-size:13px;line-height:1.5}
+.report-deck-grid a:hover .report-deck-name{text-decoration:underline}
+@media(max-width:600px){.report-deck-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.report-deck-quantity{top:5px;right:5px;padding:2px 5px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

@@ -184,6 +184,77 @@ test('baralho de K4iser: 40 cartas ilustradas com quantidades exatas e Ademais f
   const listing = await readFile(new URL('torneios/index.html', root), 'utf8');
   assert.ok(!listing.includes('report-deck-grid'));
 });
+test('código MTG2 de K4iser: checksum, líder e cópias correspondem ao baralho ilustrado', async () => {
+  const html = await readFile(new URL('torneios/mytragor-open-2026-11-28/index.html', root), 'utf8');
+  const field = html.match(/<textarea id="simulatorDeckCode"([^>]*)>([^<]+)<\/textarea>/);
+  assert.ok(field);
+  assert.ok(field[1].includes('readonly'));
+  const match = field[2].match(/^MTG2:([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/);
+  assert.ok(match);
+  const bytes = Buffer.from(match[1], 'base64url');
+  let hash = 0x811c9dc5;
+  for (const byte of bytes) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+  assert.equal(hash.toString(16).padStart(8, '0'), match[2]);
+  const [leader, references, fragment, name] = JSON.parse(bytes.toString('utf8'));
+  assert.equal(leader, 3, 'ID MTG2 permanente de Ademais');
+  assert.equal(fragment, 3, 'Fragmento visual Sombras');
+  assert.equal(name, 'K4iser - Mytragor Open 28/11/2026');
+  assert.equal(references.length, 40);
+  const simulatorIds = {
+    observadora: 67, Executor: 13, informante: 69, truque_emboscada: 43,
+    Queliceras: 54, milicia: 64, 'ambiente-caminhos': 47, Gamboa: 26,
+    mantocouro: 51, agiota: 8, profanacaoterreno: 39, magia_quebraaco: 59,
+    picapau: 65, caoferoz: 6, mascota: 11, gladiadorousado: 21, espionagemsorrateira: 38
+  };
+  const expected = [...html.matchAll(/data-card-id="([^"]+)" data-quantity="(\d+)"/g)]
+    .flatMap(([, id, quantity]) => {
+      assert.ok(id in simulatorIds, id);
+      return Array(Number(quantity)).fill(simulatorIds[id]);
+    });
+  assert.deepEqual(references, expected);
+  assert.match(html, /id="copySimulatorDeck" type="button" hidden/);
+  assert.match(html, /id="simulatorDeckStatus" role="status"/);
+});
+test('cópia do código: sucesso, permissão negada e área de transferência indisponível', async () => {
+  const script = await readFile(new URL('script.js', root), 'utf8');
+  for (const scenario of ['success', 'denied', 'unavailable', 'insecure']) {
+    let click;
+    let copied;
+    let selected = false;
+    let focused = false;
+    let warned = false;
+    const field = { value: 'MTG2:codigo-de-teste', focus: () => { focused = true; }, select: () => { selected = true; } };
+    const button = { hidden: true, addEventListener: (event, handler) => { assert.equal(event, 'click'); click = handler; } };
+    const status = { textContent: '' };
+    const elements = { '#simulatorDeckCode': field, '#copySimulatorDeck': button, '#simulatorDeckStatus': status };
+    const clipboard = { writeText: async text => {
+      if (scenario === 'denied') throw new Error('Permissão negada');
+      copied = text;
+    } };
+    runInNewContext(script, {
+      document: { querySelector: selector => elements[selector] || null, addEventListener: () => {} },
+      matchMedia: () => ({ addEventListener: () => {} }),
+      navigator: { clipboard: scenario === 'unavailable' ? undefined : clipboard },
+      isSecureContext: scenario !== 'insecure',
+      console: { warn: () => { warned = true; } }
+    });
+    assert.equal(button.hidden, false);
+    assert.ok(click);
+    await click();
+    if (scenario === 'success') {
+      assert.equal(copied, field.value);
+      assert.match(status.textContent, /Código copiado/);
+      assert.equal(selected, false);
+    } else {
+      assert.equal(copied, undefined);
+      assert.equal(focused, true);
+      assert.equal(selected, true);
+      assert.match(status.textContent, /copie-o manualmente/);
+      assert.ok(!status.textContent.includes('Código copiado'));
+      assert.equal(warned, scenario === 'denied');
+    }
+  }
+});
 test('calculadora integrada: navegação, recursos locais e app offline', async () => {
   for (const file of ['index.html', 'cartas/index.html', 'comojogar/index.html', 'baralho/index.html', 'ilustracoes/index.html', 'eventos/index.html']) {
     const html = await readFile(new URL(file, root), 'utf8');

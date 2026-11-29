@@ -33,3 +33,26 @@ document.querySelector('#shareGame')?.addEventListener('click', async () => {
     if (error.name !== 'AbortError') status.textContent = `Compartilhe este endereço: ${url}`;
   }
 });
+const simulatorDeckCode = document.querySelector('#simulatorDeckCode');
+const copySimulatorDeck = document.querySelector('#copySimulatorDeck');
+const simulatorDeckStatus = document.querySelector('#simulatorDeckStatus');
+if (simulatorDeckCode && copySimulatorDeck && simulatorDeckStatus) {
+  copySimulatorDeck.hidden = false;
+  copySimulatorDeck.addEventListener('click', async () => {
+    if (!navigator.clipboard || !isSecureContext) {
+      simulatorDeckCode.focus();
+      simulatorDeckCode.select();
+      simulatorDeckStatus.textContent = 'Cópia automática indisponível. O código foi selecionado; copie-o manualmente.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(simulatorDeckCode.value);
+      simulatorDeckStatus.textContent = 'Código copiado! Cole no montador do simulador e clique em Importar baralho.';
+    } catch (error) {
+      console.warn('Não foi possível copiar o código do baralho.', error);
+      simulatorDeckCode.focus();
+      simulatorDeckCode.select();
+      simulatorDeckStatus.textContent = 'Não foi possível copiar automaticamente. O código foi selecionado; copie-o manualmente.';
+    }
+  });
+}

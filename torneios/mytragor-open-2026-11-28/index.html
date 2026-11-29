@@ -59,6 +59,14 @@
         <section class="report-deck" id="baralho-k4iser" aria-labelledby="deckTitle">
           <h2 id="deckTitle">O baralho de K4iser</h2>
           <p><strong>40 cartas · 17 cartas diferentes · Escolhido: Ademais.</strong> As quantidades abaixo correspondem à lista enviada. Selecione uma carta para consultá-la na galeria.</p>
+          <div class="report-deck-code">
+            <h3>Teste este baralho no simulador</h3>
+            <p id="simulatorDeckHelp">No <a href="/simuladordebatalha/">simulador de Mytragor</a>, abra <strong>Montar baralho</strong>, cole o código no campo <strong>Colar código ou link do baralho...</strong> e clique em <strong>Importar baralho</strong>. O código inclui Ademais e as 40 cartas.</p>
+            <label for="simulatorDeckCode">Código do baralho (MTG2)</label>
+            <textarea id="simulatorDeckCode" rows="4" readonly spellcheck="false" aria-describedby="simulatorDeckHelp">MTG2:WzMsWzY3LDY3LDY3LDEzLDEzLDEzLDY5LDY5LDY5LDQzLDQzLDQzLDU0LDU0LDY0LDY0LDY0LDQ3LDQ3LDI2LDI2LDI2LDUxLDUxLDgsOCwzOSw1OSw1OSw1OSw2NSw2NSw2NSw2LDYsNiwxMSwyMSwyMSwzOF0sMywiSzRpc2VyIC0gTXl0cmFnb3IgT3BlbiAyOC8xMS8yMDI2Il0.09ae497e</textarea>
+            <button class="button secondary" id="copySimulatorDeck" type="button" hidden>Copiar código do baralho</button>
+            <p class="notice" id="simulatorDeckStatus" role="status"></p>
+          </div>
           <figure class="report-deck-leader">
             <a href="/cartas/?carta=escolhido_Ademais"><img src="/media/cartas/layout-escolhido_Ademais.webp" alt="Ademais, Aranhas Negras" width="650" height="900" loading="lazy" decoding="async"></a>
             <figcaption>Escolhido: Ademais<br><small>Começa em campo, fora das 40 cartas.</small></figcaption>

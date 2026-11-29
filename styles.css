@@ -302,6 +302,10 @@ em{font-style:italic}
 .tournament-card-copy h3{font-size:27px;margin-bottom:16px;text-wrap:balance}
 .main-menu a[aria-current=location]{color:var(--gold)}
 .report-deck{margin-top:36px;padding-top:8px;border-top:1px solid var(--line)}
+.report-deck-code{padding:20px;margin:24px 0;border:1px solid var(--line);border-radius:6px;background:#160f1066}
+.report-deck-code h3{font-size:24px}.report-deck-code label{display:block;margin-bottom:8px;font-weight:600;font-size:14px}
+.report-deck-code textarea{display:block;width:100%;min-width:0;margin-bottom:16px;padding:12px;resize:vertical;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--paper);font:13px/1.6 Consolas,monospace}
+.report-deck-code .notice{margin:12px 0 0}
 .report-deck-leader{max-width:180px;margin:24px 0 32px}.report-deck-leader img{width:100%;height:auto}
 .report-deck-leader figcaption{margin-top:12px;font-size:14px;line-height:1.5}.report-deck-leader small{font-size:12px;color:var(--muted)}
 .report-deck-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px;list-style:none;padding:0;margin:0}

@@ -4,7 +4,7 @@ import { access } from 'node:fs/promises';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { cards, cardById, filterCards } from '../data/cards.js';
-import { galleryEntries, collectionVariants, fragments, editions } from '../data/gallery.js';
+import { galleryEntries, collectionVariants, fragments, editions, collections } from '../data/gallery.js';
 import { emptyDeck, builderCards, canAdd, parseDeck } from '../lib/deck.js';
 import { visibleBounds } from '../scripts/card-images.mjs';
 
@@ -32,6 +32,22 @@ test('as quatro cartas promocionais são filtradas como Promo, não Full Art', (
   const promoIds = ['valbrak-full-art-v3','picapau-dourado','katsu-full-art-peb','fragmento_marcial_aerin'];
   assert.deepEqual(filterCards(galleryEntries, { edition:'Promo' }).map(card => card.id).sort(), promoIds.sort());
   for (const id of promoIds) assert.ok(!filterCards(galleryEntries, { edition:'Full Art' }).some(card => card.id === id));
+});
+test('Primeiro Chamado inclui todas as cartas atuais e mantém coleções separadas dos acabamentos', () => {
+  assert.deepEqual(collections, ['Primeiro Chamado']);
+  assert.ok(cards.every(card => card.collection === 'Primeiro Chamado'));
+  assert.ok(galleryEntries.every(card => card.collection === 'Primeiro Chamado'));
+  assert.deepEqual(filterCards(galleryEntries, { collection: 'Primeiro Chamado' }), galleryEntries);
+  for (const edition of editions) {
+    assert.deepEqual(filterCards(galleryEntries, { collection: 'Primeiro Chamado', edition }), filterCards(galleryEntries, { edition }));
+  }
+  assert.equal(filterCards(galleryEntries, { collection: 'Primeiro Chamado', query: 'valbrak', edition: 'Prestígio', type: 'Escolhido', affiliation: 'Arcano' }).length, 1);
+  assert.equal(filterCards(galleryEntries, { collection: 'Primeiro Chamado', type: 'Fragmento' }).length, 5);
+  assert.equal(filterCards(galleryEntries, { collection: 'Outra coleção' }).length, 0);
+  const mixed = [...galleryEntries, { ...galleryEntries[0], id: 'future-card', collection: 'Outra coleção' }];
+  assert.deepEqual(filterCards(mixed, { collection: 'Primeiro Chamado' }), galleryEntries);
+  assert.equal(filterCards(mixed, { collection: 'Outra coleção' }).length, 1);
+  assert.equal(filterCards(mixed).length, mixed.length);
 });
 test('raridades e recursos não criam novas identidades nem vagas no baralho', () => {
   assert.equal(cards.length, 70);

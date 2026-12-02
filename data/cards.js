@@ -89,7 +89,7 @@ const sourceOverrides = {
   mascota: 'layout-aranhasmascote.ai.png'
 };
 export const cards = entries.map(([id, name, type, affiliation, cost, description = '', token = false]) => ({
-  id, name, type, affiliation, cost, description, token,
+  id, name, type, affiliation, cost, description, token, collection: 'Primeiro Chamado',
   image: `/media/cartas/layout-${id}.webp`,
   thumbnail: `/media/cartas/thumbs/layout-${id}.webp`,
   reading: `/media/cartas/leitura/layout-${id}.webp`,
@@ -97,8 +97,8 @@ export const cards = entries.map(([id, name, type, affiliation, cost, descriptio
 }));
 export const cardById = new Map(cards.map(card => [card.id, card]));
 export function normalize(value) { return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
-export function filterCards(list, { query = '', affiliation = '', type = '', edition = '' } = {}) {
+export function filterCards(list, { query = '', affiliation = '', type = '', edition = '', collection = '' } = {}) {
   const term = normalize(query);
-  return list.filter(card => (!affiliation || card.affiliation === affiliation) && (!type || card.type === type) && (!edition || card.edition === edition) &&
+  return list.filter(card => (!affiliation || card.affiliation === affiliation) && (!type || card.type === type) && (!edition || card.edition === edition) && (!collection || card.collection === collection) &&
     (!term || normalize(`${card.name} ${card.description} ${card.type} ${card.affiliation} ${card.editionLabel || card.edition || ''}`).includes(term)));
 }

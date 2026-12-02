@@ -38,7 +38,7 @@ const fragmentSources = [
 ];
 export const fragments = fragmentSources.map(([id, name, affiliation, file, edition]) => ({
   id, baseId: id === 'fragmento_marcial_aerin' ? 'fragmento_marcial' : id,
-  name, affiliation, edition, type: 'Fragmento', cost: null, token: false, galleryOnly: true,
+  name, affiliation, edition, collection: 'Primeiro Chamado', type: 'Fragmento', cost: null, token: false, galleryOnly: true,
   description: 'Carta de Fragmento para representar os recursos da partida. Não integra as 40 cartas do baralho e não é um Escolhido.',
   image: `/media/cartas/${id}.webp`, thumbnail: `/media/cartas/thumbs/${id}.webp`,
   reading: `/media/cartas/leitura/${id}.webp`, original: `/cartas.png/${file}`
@@ -49,3 +49,4 @@ export const galleryEntries = [
 ];
 export const galleryById = new Map(galleryEntries.map(entry => [entry.id, entry]));
 export const editions = ['Padrão', 'Full Art', 'Prestígio', 'Promo'];
+export const collections = [...new Set(galleryEntries.map(entry => entry.collection))];

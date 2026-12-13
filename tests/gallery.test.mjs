@@ -66,12 +66,12 @@ test('imagens de coleção e Fragmentos existem, são WebP 650 × 900 e preserva
     assert.equal(meta.width, 650, entry.id); assert.equal(meta.height, 900, entry.id);
   }
 });
-test('Ademais Full Art ocupa o mesmo quadro das cartas, sem a inscrição externa do arquivo de trabalho', async () => {
+test('Ademais Full Art preserva o quadro completo da nova exportação', async () => {
   const entry = galleryEntries.find(card => card.id === 'ademais-full-art');
   const { data, info } = await sharp(fileURLToPath(new URL(`..${entry.image}`, import.meta.url))).ensureAlpha().raw().toBuffer({ resolveWithObject:true });
   const bounds = visibleBounds(data, info);
   assert.ok(bounds.width >= 648 && bounds.height >= 898, JSON.stringify(bounds));
-  const source = sharp(fileURLToPath(new URL(`..${entry.original}`, import.meta.url))).extract(entry.crop);
+  const source = sharp(fileURLToPath(new URL(`..${entry.original}`, import.meta.url)));
   const expected = await source.resize(650,900,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).webp({quality:85}).toBuffer();
   const actual = await sharp(fileURLToPath(new URL(`..${entry.image}`, import.meta.url))).raw().toBuffer();
   assert.deepEqual(actual, await sharp(expected).raw().toBuffer());

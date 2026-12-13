@@ -51,26 +51,23 @@ test('home ilustrada preserva os quatro líderes e usa artes leves fora das mold
   }
 });
 
-test('campanha aberta substitui a pré-campanha, com banner inteiro e link seguro', async () => {
+test('home anuncia o financiamento e o Late Pledge futuro sem manter a chamada de apoio aberta', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const css = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
   const campaign = html.match(/<section class="campaign"[\s\S]*?<\/section>/)?.[0];
   assert.ok(campaign);
   assert.ok(html.indexOf('class="hero"') < html.indexOf('class="campaign"'));
   assert.ok(html.indexOf('class="campaign"') < html.indexOf('id="jogo"'));
   assert.equal((html.match(/id="pre-campanha"/g) || []).length, 1);
   assert.ok(html.indexOf('class="campaign"') < html.indexOf('class="section chosen-section"'));
+  assert.match(campaign, /aria-labelledby="campaignTitle"/);
+  assert.match(campaign, /id="campaignTitle">Mytragor foi <em>financiado!<\/em>/);
+  assert.match(campaign, /Obrigado por fazer parte dessa história/);
+  assert.match(campaign, /<span lang="en">Late Pledge<\/span> em breve/);
+  assert.match(campaign, /Uma nova oportunidade para apoiar o projeto/);
   assert.match(campaign, /href="https:\/\/meeplestarter\.com\.br\/mytragor" target="_blank" rel="noopener noreferrer"/);
-  assert.match(campaign, /alt="[^"]*financiamento coletivo aberto[^"]*ras_art_11/);
-  assert.match(campaign, /Apoiar na Meeple Starter/);
-  assert.ok(!campaign.includes('mytragor-pre-campanha.webp'));
-  assert.match(css, /\.campaign-link img\{[^}]*width:100%;height:auto/);
-  const image = await sharp(fileURLToPath(new URL('../media/propagandas/mytragor-campanha-aberta.webp', import.meta.url))).metadata();
-  assert.equal(image.width, 1600);
-  assert.equal(image.height, 700);
-  const original = await sharp(fileURLToPath(new URL('../propagandas/Mytragor-Campanha-Aberta-Simulador.png', import.meta.url))).metadata();
-  assert.equal(image.width, original.width);
-  assert.equal(image.height, original.height);
+  assert.match(campaign, /Acompanhe a campanha/);
+  assert.match(campaign, /abre em nova aba/);
+  assert.ok(!/campanha-aberta|pré-campanha|financiamento coletivo aberto|Apoiar na Meeple Starter/.test(campaign));
 });
 
 test('Conexão fica arquivado nos concluídos, preservando data, local e artes oficiais', async () => {

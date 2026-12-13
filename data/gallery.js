@@ -23,9 +23,6 @@ const variants = [
 ];
 export const collectionVariants = variants.map(([id, baseId, edition, file, editionLabel = edition]) => ({
   ...cardById.get(baseId), id, baseId, edition, editionLabel, galleryOnly: true,
-  // This source contains stray lettering outside the actual 1843px card frame.
-  // Crop only this verified export; retain every pixel of the card and credits.
-  ...(id === 'ademais-full-art' ? { crop: { left: 0, top: 0, width: 1843, height: 2552 } } : {}),
   image: `/media/cartas/${id}.webp`, thumbnail: `/media/cartas/thumbs/${id}.webp`,
   reading: `/media/cartas/leitura/${id}.webp`, original: `/cartas.png/${file}`
 }));

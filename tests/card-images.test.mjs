@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { cards } from '../data/cards.js';
+import { collectionVariants } from '../data/gallery.js';
 import { CARD_WIDTH, CARD_HEIGHT, visibleBounds, normalizeCard } from '../scripts/card-images.mjs';
 
 test('recorte considera somente alpha e preserva borda, branco e pixels semitransparentes', () => {
@@ -43,8 +44,9 @@ test('todas as cartas publicadas têm 650 × 900 e enquadramento proporcional ao
   }
 });
 
-test('equipamentos publicados usam o layout atual nas três resoluções', async () => {
-  for (const card of cards.filter(entry => entry.type === 'Equipamento')) {
+test('cartas atualizadas e equipamentos usam o original atual nas três resoluções', async () => {
+  const updatedIds = new Set(['escolhido_Ademais', 'mascota', 'Executor', 'observadora', 'gladiadorousado', 'tamandua', 'truque_alertadefuga', 'ademais-full-art', 'ademais-prestigio', 'executor-full-art']);
+  for (const card of [...cards, ...collectionVariants].filter(entry => entry.type === 'Equipamento' || updatedIds.has(entry.id))) {
     const source = fileURLToPath(new URL(`..${card.original}`, import.meta.url));
     const image = await normalizeCard(source, { crop: card.crop });
     const thumbnail = await sharp(image).resize(325, 450).webp({ quality: 72 }).toBuffer();

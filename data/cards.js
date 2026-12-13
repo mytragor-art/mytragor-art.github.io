@@ -3,7 +3,7 @@
 const entries = [
   ['escolhido_valbrak','Valbrak, o Mago Popular','Escolhido','Arcano',null,'Reúna Cidadãos: Valbrak permite comprar cartas ao convocá-los e pode fortalecer o Ataque deles.'],
   ['escolhido_katsuvingador','Katsu, o Vingador','Escolhido','Marcial',null,'Seus Guerreiros podem atacar inimigos Dispostos. Katsu também recompensa vitórias em combate.'],
-  ['escolhido_Ademais','Ademais, Aranhas Negras','Escolhido','Sombras',null,'Convocar Aranhas Negras gera marcadores que Ademais pode transformar em dano ao Escolhido inimigo.'],
+  ['escolhido_Ademais','Ademais, Aranhas Negras','Escolhido','Sombras',null,'Convocar Aranhas Negras gera marcadores que Ademais pode transformar em dano a um personagem inimigo.'],
   ['escolhido_leafaefloresta','Leafae, o Guardião da Floresta','Escolhido','Religioso',null,'Curar seus Aliados gera marcadores Elo Vital, que podem ser usados para novas curas.'],
   ['aerinnieloyl','Aerin Nieloy','Aliado','Marcial',3],
   ['agiota','Aranhas Negras, Agiota','Aliado','Neutra',3],
@@ -26,13 +26,13 @@ const entries = [
   ['controlecorrenteza','Controle de Correntezas','Magia','Religioso',4],
   ['espionagemsorrateira','Espionagem Sorrateira','Magia','Sombras',4],
   ['estudantearcano','Estudante Arcano','Aliado','Arcano',1],
-  ['Executor','Aranhas Negras, Executor','Aliado','Sombras',5],
+  ['Executor','Aranhas Negras, Executor','Aliado','Sombras',7],
   ['frutoabencoadoai','Fruto Abençoado','Magia','Neutra',0],
   ['Gamboa','Gamboa, a Caçadora','Aliado','Neutra',4],
   ['gladiadoraposentado','Gladiador Aposentado','Aliado','Neutra',7],
   ['gladiadorimpenetravel','Gladiador Impenetrável','Aliado','Marcial',4],
   ['gladiadorimplacavel','Gladiador Implacável','Aliado','Marcial',5],
-  ['gladiadorousado','Gladiador Ousado','Aliado','Neutra',4],
+  ['gladiadorousado','Gladiador Ousado','Aliado','Neutra',3],
   ['gladiadorveloz','Gladiador Veloz','Aliado','Marcial',4],
   ['goblinsabotador','Goblin Sabotador','Aliado','Neutra',3],
   ['Hienacarniceira','Hiena Carniceira','Aliado','Neutra',3],
@@ -47,7 +47,7 @@ const entries = [
   ['magia_quebraaco','Quebra Aço','Magia','Neutra',1],
   ['mantocouro','Manto de Couro','Equipamento','Neutra',1],
   ['maosflamejantes','Mãos Flamejantes','Magia','Arcano',2],
-  ['mascota','Aranhas Negras, Mascote','Aliado','Sombras',7],
+  ['mascota','Aranhas Negras, Mascote','Aliado','Sombras',6],
   ['milicia','Aranhas Negras, Milícia','Magia','Sombras',3],
   ['milicianovila','Miliciano da Vila','Aliado','Neutra',2],
   ['novato','Aranhas Negras, Novato','Aliado','Neutra',1],
@@ -84,6 +84,8 @@ export const typeDescriptions = {
   Equipamento: 'Uma carta de suporte acoplada a um personagem, concedendo os bônus ou habilidades descritos nela.'
 };
 const sourceOverrides = {
+  escolhido_Ademais: 'layout-ademais.ai.png',
+  gladiadorousado: 'layout-ousado.png',
   ursonegro: 'layout-ursonegro.ai.png',
   mantocouro: 'layout-mantocouro.ai.png',
   mascota: 'layout-aranhasmascote.ai.png'

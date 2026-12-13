@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { normalizeCard } from './card-images.mjs';
@@ -15,14 +15,13 @@ await mkdir(path.join(output, 'manual'), { recursive: true });
 await mkdir(path.join(output, 'cartas', 'thumbs'), { recursive: true });
 await mkdir(path.join(output, 'cartas', 'leitura'), { recursive: true });
 await writeFile(path.join(output, 'logo-mytragor.webp'), await normalizeLogo(path.join(root, 'Ilustraçoes', 'logo.png')));
-const cards = (await readdir(path.join(root, 'cartas.png')))
-  .filter(name => /^layout-/i.test(name) && /\.png$/i.test(name) && !/^layout-(branco|fragmento_)/i.test(name))
+const cards = baseCards.map(card => path.basename(card.original))
   .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
 for (const name of cards) {
   const card = baseCards.find(entry => path.basename(entry.original) === name);
   const image = await normalizeCard(path.join(root, 'cartas.png', name), { crop: card?.crop });
-  await writeFile(path.join(output, 'cartas', name.replace(/\.png$/i, '.webp')), image);
+  await writeFile(path.join(root, card.image.slice(1)), image);
 }
 for (const entry of [...collectionVariants, ...fragments]) {
   const image = await normalizeCard(path.join(root, entry.original.slice(1)), { crop: entry.crop });

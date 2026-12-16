@@ -13,6 +13,36 @@ test('a abertura da home apresenta os quatro Escolhidos', async () => {
   assert.equal((hero.match(/class="hero-card /g) || []).length, chosen.length);
   for (const card of chosen) assert.ok(hero.includes(card.image), `${card.name} deve aparecer na abertura`);
 });
+test('comunidade: redes oficiais acessíveis sem JavaScript, com compartilhamento preservado', async () => {
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  const community = html.match(/<section[^>]*id="comunidade"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(community);
+  const social = community.match(/<nav class="community-socials" aria-label="Redes sociais de Mytragor">[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(social);
+  const links = [...social.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.equal(links.length, 3);
+  for (const [url, label] of [
+    ['https://chat.whatsapp.com/GXJQqmx6mCJ9B9wWUTYb62', 'WhatsApp'],
+    ['https://discord.gg/kDUDkRjJRF', 'Discord'],
+    ['https://www.instagram.com/mytragortcg/', 'Instagram']
+  ]) {
+    const link = links.find(([, attributes]) => attributes.includes(`href="${url}"`));
+    assert.ok(link, label);
+    assert.match(link[1], /target="_blank" rel="noopener noreferrer"/);
+    assert.ok(link[2].includes(label));
+    assert.match(link[2], /<span class="sr-only"> \(abre em nova aba\)<\/span>/);
+  }
+  assert.match(community, /<button[^>]*id="shareGame"[^>]*type="button"/);
+  assert.match(community, /id="shareStatus" role="status"/);
+  assert.ok(!html.includes('Zb2PKAwc'), 'O convite temporário não deve ser publicado');
+});
+test('rodapés levam à seção de redes sociais', async () => {
+  for (const file of ['index.html', 'cartas/index.html', 'comojogar/index.html', 'baralho/index.html', 'ilustracoes/index.html', 'eventos/index.html', 'torneios/index.html', 'torneios/mytragor-open-2026-11-28/index.html']) {
+    const html = await readFile(new URL(file, root), 'utf8');
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)?.[0];
+    assert.ok(footer?.includes('<a href="/#comunidade">Redes sociais</a>'), file);
+  }
+});
 test('catálogo: IDs e nomes únicos e imagens existentes', async () => {
   assert.equal(new Set(cards.map(c => c.id)).size, cards.length);
   assert.equal(new Set(cards.map(c => c.name)).size, cards.length);

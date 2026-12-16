@@ -19,7 +19,13 @@ Site estático em português para GitHub Pages no domínio `mytragor.com.br`. HT
 - `/calculadora/`: calculadora de mesa integrada a partir de [mytragor-art/calculadora-mytragor](https://github.com/mytragor-art/calculadora-mytragor), revisão `5981fbd47a2922c45da0e3d8df376ae7175d7980`. Mantém Vida dos dois jogadores, cinco aliados por jogador, seleção de Escolhidos, d20, aviso de vitória e salvamento automático local. Acesso pelo menu e pelas ferramentas da home, com retorno ao site. O botão **Instalar app** oferece instalação no Android quando disponível e instruções para adicionar à Tela de Início pelo Safari no iPhone/iPad. Abra uma vez com internet para preparar o uso offline; requer HTTPS (ou localhost no desenvolvimento). O cache é exclusivo da calculadora e tenta buscar a versão atual online antes de usar a cópia offline.
 - A rota integrada usa `/calculadora/` porque `/calculadora-mytragor/` é atendida pelo GitHub Pages do repositório original, mesmo com uma pasta homônima neste site.
 
-Não foram inventados canais sociais, eventos, depoimentos, notícias ou duração estimada de partidas. A seção de comunidade permite compartilhar o site. Esses conteúdos só devem ser incluídos quando houver informação oficial verificável.
+Não foram inventados canais sociais, eventos, depoimentos, notícias ou duração estimada de partidas. A seção `/#comunidade`, acessível por **Redes sociais** nos rodapés, reúne os links oficiais de WhatsApp, Discord e Instagram `@mytragortcg`, além de manter o compartilhamento do site. Os links funcionam sem JavaScript e abrem em nova aba, sem incorporar widgets ou rastreadores das redes.
+
+### Manutenção dos convites
+
+Os três destinos sociais ficam no bloco `community-socials` de `index.html`. Use convites diretos, sem encurtadores. O convite do Discord `https://discord.gg/kDUDkRjJRF` foi fornecido para substituir o temporário e consultado na API pública em 16/12/2026, com `expires_at: null` (sem data de expiração). Mantenha **Expirar após: Nunca** e **Máximo de usos: Sem limite** nas configurações do convite. A API pública não confirma o limite de usos.
+
+O WhatsApp usa o convite fornecido pela administração: `https://chat.whatsapp.com/GXJQqmx6mCJ9B9wWUTYb62`. A validade dos convites é controlada pelas plataformas e pelos administradores, não pelo site. Evite redefinir ou revogar os convites divulgados; se isso acontecer, atualize o destino em `index.html`. O endereço `https://mytragor.com.br/#comunidade` continua sendo um ponto de acesso estável às redes, mas não impede a invalidação de um convite externo.
 
 ## Desenvolvimento e validação
 
